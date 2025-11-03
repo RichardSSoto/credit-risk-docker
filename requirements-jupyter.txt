@@ -1,0 +1,19 @@
+# Dépendances spécifiques pour JupyterLab et l'analyse de données
+pandas==1.5.3
+numpy==1.24.3
+scikit-learn==1.2.2
+xgboost==1.7.5
+matplotlib==3.7.1
+seaborn==0.12.2
+plotly==5.14.1
+eli5==0.13.0
+
+# Connexion à MongoDB
+pymongo==4.3.3
+
+# Utilitaires pour l'environnement
+python-dotenv==1.0.0
+joblib==1.2.0
+
+# Extensions JupyterLab utiles
+jupyterlab-git==0.41.0

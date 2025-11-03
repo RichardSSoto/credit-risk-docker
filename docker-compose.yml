@@ -1,0 +1,58 @@
+services:
+  # 1. Service de l'API (utilise le Dockerfile que nous avons créé)
+  credit-risk-api:
+    build: .  # Cherche le Dockerfile dans le dossier actuel
+    container_name: credit_risk_api
+    ports:
+      - "8000:8000"  # Mappe le port de l'hôte au port du conteneur
+    volumes:
+      - .:/app  # Mappe le code local au conteneur (utile pour le développement/debug)
+    depends_on:
+      - mongodb  # Assure que MongoDB démarre avant l'API
+    environment:
+      # Assure que l'API se connecte au service 'mongodb' et NON à 'localhost'
+      MONGO_HOST: mongodb 
+      MONGO_PORT: 27017
+
+  # 2. Service de base de données MongoDB
+  mongodb:
+    image: mongo:latest
+    container_name: credit_risk_mongo_db
+    ports:
+      - "27017:27017" 
+    environment:
+      MONGO_INITDB_DATABASE: credit_db
+    volumes:
+      - mongo_data:/data/db
+
+  # 3. Service du frontend React
+  credit-risk-frontend:
+    build: ./frontend  # Cherche le Dockerfile dans le dossier frontend
+    container_name: credit_risk_frontend
+    ports:
+      - "3000:80"  # Mappe le port 3000 de l'hôte au port 80 du conteneur (nginx)
+    depends_on:
+      - credit-risk-api  # Assure que l'API démarre avant le frontend
+    environment:
+      - REACT_APP_API_URL=http://localhost:8000
+
+  # 4. Service JupyterLab pour l'analyse et l'entraînement des modèles
+  jupyterlab:
+    build: ./jupyter  # Cherche le Dockerfile dans le dossier jupyter
+    container_name: credit_risk_jupyterlab
+    ports:
+      - "8888:8888"  # Port JupyterLab
+    volumes:
+      - ./jupyter:/home/jovyan/work/jupyter  # Monte le dossier jupyter
+      - ./data:/home/jovyan/work/data  # Monte les données
+      - ./model_artifacts:/home/jovyan/work/model_artifacts  # Monte les artefacts de modèles
+      - ./src:/home/jovyan/work/src  # Monte le code source pour réutilisation
+    depends_on:
+      - mongodb  # Assure que MongoDB démarre avant JupyterLab
+    environment:
+      - MONGO_HOST=mongodb
+      - MONGO_PORT=27017
+      - MONGO_DB_NAME=credit_db
+
+volumes:
+  mongo_data:

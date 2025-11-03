@@ -1,0 +1,15 @@
+pandas
+pymongo # Pilote officiel Python pour MongoDB
+python-dotenv # Pour gérer les variables d'environnement dans config.py
+#os
+numpy
+seaborn
+matplotlib
+xgboost
+scikit-learn #sklearn
+eli5
+dotenv
+fastapi
+uvicorn # Serveur ASGI pour FastAPI
+gunicorn # Gestionnaire de processus pour la production
+pydantic
